@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": {
+      "@shared/*": ["./supabase/functions/_shared/*"]
+    }
+  },
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "tests",
+    "supabase/functions/_shared/validation.ts",
+    "supabase/functions/_shared/derangement.ts",
+    "supabase/functions/_shared/email.ts",
+    "supabase/functions/_shared/resend.ts",
+    "supabase/functions/_shared/http.ts",
+    "supabase/functions/_shared/db.ts",
+    "supabase/functions/_shared/auth.ts",
+    "supabase/functions/register/handler.ts",
+    "supabase/functions/generate-draw/handler.ts",
+    "supabase/functions/send-emails/handler.ts"
+  ]
+}

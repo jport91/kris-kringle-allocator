@@ -1,0 +1,22 @@
+# Supabase CLI configuration for this project.
+# `supabase link --project-ref <ref>` connects it to your hosted project.
+project_id = "kris-kringle"
+
+# These functions check the caller themselves:
+#   register       is public (sign-up page) and rate limited
+#   generate-draw  requires a signed-in organiser
+#   send-emails    requires a signed-in organiser
+# verify_jwt is off because the new publishable keys are not JWTs; each
+# function verifies the organiser's session with Supabase Auth instead.
+[functions.register]
+verify_jwt = false
+
+[functions.generate-draw]
+verify_jwt = false
+
+[functions.send-emails]
+verify_jwt = false
+
+[auth]
+# Organiser accounts are created by you in the dashboard; nobody can sign up.
+enable_signup = false
