@@ -1,5 +1,7 @@
 # Kris Kringle Allocator
 
+> **Want the quick option?** [`google-sheets-version/`](google-sheets-version/README.md) runs the whole Kris Kringle from a Google Form and a Google Sheet, with emails sent from your own Google account. There's no database, hosting or email service to set up: about 5 minutes, one copy-paste. The full web app below is for when you want a branded sign-up page and organiser dashboard.
+
 A small web app for running a workplace Kris Kringle (Secret Santa). It has three parts:
 
 - **Sign-up page.** Share one link with staff. They enter their name, email, gift ideas and anything to avoid. Nobody needs an account.
@@ -286,7 +288,7 @@ Other protections:
 npm test
 ```
 
-This runs 110 tests in about a minute. Five more concurrency tests run when you point `TEST_DATABASE_URL` at a real Postgres server (see below). The database tests run the real migration on an embedded Postgres (PGlite) set up like Supabase: it has the same roles, and the same permissive default grants that the migration has to lock down. The Edge Function handlers are tested end to end against that database, with only Supabase Auth and Resend replaced by fakes.
+This runs 151 tests in about a minute, including 41 for the Google Sheets edition (run against in-memory stand-ins for Sheets, Forms and Gmail). Five more concurrency tests run when you point `TEST_DATABASE_URL` at a real Postgres server (see below). The database tests run the real migration on an embedded Postgres (PGlite) set up like Supabase: it has the same roles, and the same permissive default grants that the migration has to lock down. The Edge Function handlers are tested end to end against that database, with only Supabase Auth and Resend replaced by fakes.
 
 | Required scenario | Where it's tested |
 |---|---|
@@ -332,6 +334,7 @@ Other checks: `npm run typecheck` checks the frontend and tests. To check the Ed
 ## Project structure
 
 ```
+├── google-sheets-version/    The simple edition: KrisKringle.gs + setup guide
 ├── .github/workflows/        GitHub Pages build and deploy (optional)
 ├── index.html, vite.config.ts, tsconfig*.json, vitest.config.ts
 ├── public/
