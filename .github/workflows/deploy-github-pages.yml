@@ -1,0 +1,74 @@
+# Builds the app and publishes it to GitHub Pages on every push to main.
+#
+# One-time setup in the GitHub repo:
+#   1. Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#   2. Settings → Secrets and variables → Actions → Variables tab → add
+#        VITE_SUPABASE_URL              (https://<project-ref>.supabase.co)
+#        VITE_SUPABASE_PUBLISHABLE_KEY  (sb_publishable_…)
+#      Both are public by design (they end up in the browser), so Variables are fine.
+#   3. Actions → "Deploy to GitHub Pages" → Run workflow (or push any change).
+#
+# Using Cloudflare Pages instead? Delete this file; Cloudflare builds the app itself.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          # The site lives at https://<user>.github.io/<repo>/
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - name: Add page routes for GitHub Pages
+        # GitHub Pages can't rewrite URLs, so give /admin its own copy of the app
+        # and use the app as the 404 page for anything else.
+        run: |
+          mkdir -p dist/admin
+          cp dist/index.html dist/admin/index.html
+          cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { api } from '@/lib/api';
 import { downloadCsv, participantsToCsv } from '@/lib/csv';
+import { signupUrl as signupLink } from '@/lib/paths';
 import { ApiError, type DashboardData, type Participant, type SendMode, type SettingsInput } from '@/lib/types';
 import { Button, Card, Notice, Spinner, copyText, useToast } from '@/components/ui';
 import { DrawPanel, MetricTiles, TopBar } from './DashboardParts';
@@ -147,7 +148,7 @@ export function Dashboard({ email, onSignOut }: { email: string; onSignOut: () =
 
   const { settings, participants, notifications, registrationState } = data;
   const nameById = Object.fromEntries(participants.map((p) => [p.id, p.full_name]));
-  const signupUrl = `${window.location.origin}/`;
+  const signupUrl = signupLink();
 
   return (
     <div className="min-h-dvh bg-parchment pb-16">

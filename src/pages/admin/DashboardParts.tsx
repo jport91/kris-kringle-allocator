@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { formatTimestamp, registrationSummary } from '@/lib/format';
 import type { EventSettings, RegistrationState, SendMode } from '@/lib/types';
 import { HollyMark } from '@/components/festive';
+import { SIGNUP_PATH } from '@/lib/paths';
 import { Button, cx } from '@/components/ui';
 import type { DrawStats } from './Dashboard';
 
@@ -34,7 +35,7 @@ export function TopBar({
             </Button>
           )}
           <a
-            href="/"
+            href={SIGNUP_PATH}
             target="_blank"
             rel="noreferrer"
             className="hidden h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-parchment/90 ring-1 ring-parchment/20 ring-inset hover:bg-white/8 sm:inline-flex"

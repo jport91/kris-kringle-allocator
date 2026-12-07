@@ -3,6 +3,7 @@ import { LogOut, ShieldAlert } from 'lucide-react';
 import { api } from '@/lib/api';
 import { ApiError, type AdminSession } from '@/lib/types';
 import { HollyMark } from '@/components/festive';
+import { SIGNUP_PATH } from '@/lib/paths';
 import { Button, Card, Field, Notice, Spinner, TextInput, ToastProvider } from '@/components/ui';
 import { Dashboard } from './Dashboard';
 
@@ -135,7 +136,7 @@ function LoginCard() {
       </form>
       <p className="mt-6 border-t border-spruce-800/8 pt-4 text-[13px] leading-relaxed text-moss">
         Looking to join the gift exchange?{' '}
-        <a href="/" className="font-semibold text-spruce-800 underline decoration-gilt-500 underline-offset-2">
+        <a href={SIGNUP_PATH} className="font-semibold text-spruce-800 underline decoration-gilt-500 underline-offset-2">
           Go to the sign-up page
         </a>
         .

@@ -140,9 +140,20 @@ npm run build
 npx wrangler pages deploy dist --project-name kris-kringle
 ```
 
+**Option C: GitHub Pages (free, deploys on every push to `main`)**
+
+The repo includes `.github/workflows/deploy-github-pages.yml`, which runs the tests, builds the app for the `/<repo-name>/` sub-path and publishes it.
+
+1. In the GitHub repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**, not "Deploy from a branch". Serving the branch directly gives a blank page, because the app has to be built first.
+2. Go to **Settings → Secrets and variables → Actions → Variables** and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Go to **Actions → Deploy to GitHub Pages → Run workflow**. Future pushes deploy automatically.
+4. Your site is at `https://<user>.github.io/<repo>/`, for example `https://jport91.github.io/kris-kringle-allocator/`. The dashboard is at `…/kris-kringle-allocator/admin`.
+
+GitHub Pages can't send custom headers, so production builds also include the Content-Security-Policy as a `<meta>` tag. GitHub Pages also can't block the site from being framed by another site, which `_headers` does on Cloudflare. That only matters if someone deliberately embeds it elsewhere.
+
 ### 8. Lock the functions to your site
 
-Set `ALLOWED_ORIGINS` to your site address (for example `https://kris-kringle.pages.dev`, plus any custom domain, comma-separated). Then run `secrets set` again. Functions pick up new secrets straight away.
+Set `ALLOWED_ORIGINS` to your site's origin: scheme and host only, with no path. For example `https://kris-kringle.pages.dev`, or for GitHub Pages `https://jport91.github.io`. Add any custom domain, comma-separated. Then run `secrets set` again. Functions pick up new secrets straight away.
 
 ### 9. Check it works
 
@@ -191,7 +202,7 @@ To add a co-organiser, repeat these steps for their email. All organisers have t
 
 ## Share the sign-up link
 
-The sign-up page is the root of your site, for example `https://kris-kringle.pages.dev/`. The dashboard has a **Copy sign-up link** button at the top.
+The sign-up page is the home page of your site, for example `https://kris-kringle.pages.dev/` or `https://jport91.github.io/kris-kringle-allocator/`. The dashboard has a **Copy sign-up link** button at the top that always copies the right address.
 
 Example message for staff:
 
@@ -275,7 +286,7 @@ Other protections:
 npm test
 ```
 
-This runs 108 tests in about a minute. Five more concurrency tests run when you point `TEST_DATABASE_URL` at a real Postgres server (see below). The database tests run the real migration on an embedded Postgres (PGlite) set up like Supabase: it has the same roles, and the same permissive default grants that the migration has to lock down. The Edge Function handlers are tested end to end against that database, with only Supabase Auth and Resend replaced by fakes.
+This runs 110 tests in about a minute. Five more concurrency tests run when you point `TEST_DATABASE_URL` at a real Postgres server (see below). The database tests run the real migration on an embedded Postgres (PGlite) set up like Supabase: it has the same roles, and the same permissive default grants that the migration has to lock down. The Edge Function handlers are tested end to end against that database, with only Supabase Auth and Resend replaced by fakes.
 
 | Required scenario | Where it's tested |
 |---|---|
@@ -312,6 +323,8 @@ Other checks: `npm run typecheck` checks the frontend and tests. To check the Ed
 | Calls fail with a CORS error | `ALLOWED_ORIGINS` doesn't include the exact address the site is served from (scheme and host, no trailing slash). |
 | A row shows "Sending was interrupted" | A send was cut off part-way. Use **Retry failed emails**. |
 | Site stopped loading data after a quiet week | Free Supabase projects pause after about a week of low activity. Open the project in Supabase and click **Resume project**. Set up a few days before sign-ups open, not weeks ahead. |
+| Blank white page on GitHub Pages | Pages is serving the raw source. Set **Settings → Pages → Source** to **GitHub Actions** and run the "Deploy to GitHub Pages" workflow. |
+| GitHub Actions build fails at "Run tests" | Open the failed run to see which test failed. The site won't deploy until the tests pass. |
 | Visiting `/admin` shows a 404 | The host isn't serving the app for that path. Cloudflare Pages and Netlify use `public/_redirects`; on other hosts, add a rewrite from `/admin` to `/index.html`. |
 
 ---
@@ -319,6 +332,7 @@ Other checks: `npm run typecheck` checks the frontend and tests. To check the Ed
 ## Project structure
 
 ```
+├── .github/workflows/        GitHub Pages build and deploy (optional)
 ├── index.html, vite.config.ts, tsconfig*.json, vitest.config.ts
 ├── public/
 │   ├── _headers              Security headers (Cloudflare Pages / Netlify)

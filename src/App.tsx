@@ -2,14 +2,10 @@ import { lazy, Suspense } from 'react';
 import { RegisterPage } from './pages/RegisterPage';
 import { supabaseConfigured } from './lib/supabase';
 import { Spinner } from './components/ui';
+import { isAdminPath } from './lib/paths';
 
 // The organiser dashboard lives at /admin and is loaded only when visited.
 const AdminApp = lazy(() => import('./pages/admin/AdminApp').then((m) => ({ default: m.AdminApp })));
-
-function isAdminPath(pathname: string) {
-  const path = pathname.replace(/\/+$/, '');
-  return path === '/admin' || path.startsWith('/admin/');
-}
 
 export function App() {
   if (!supabaseConfigured) return <NotConfigured />;
@@ -36,7 +32,8 @@ function NotConfigured() {
         <h1 className="font-display text-2xl text-spruce-900">Almost there</h1>
         <p className="mt-2 text-sm leading-relaxed text-moss">
           This build doesn't know which Supabase project to use. Set <code>VITE_SUPABASE_URL</code> and{' '}
-          <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in your hosting provider's environment variables, then redeploy.
+          <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in your hosting provider's environment variables (on GitHub Pages:
+          Settings → Secrets and variables → Actions → Variables), then redeploy.
         </p>
       </div>
     </div>
